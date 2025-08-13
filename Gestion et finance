@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gestion Financière Commerciale Privée</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: Arial, sans-serif;
+    margin:0; padding:0;
+    background: #f5f6fa;
+    color: #333;
+  }
+  header {
+    background: #2f3640;
+    color: white;
+    padding: 1em 2em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.5em;
+  }
+  #logoutBtn {
+    background: #e84118;
+    border: none;
+    color: white;
+    padding: 0.5em 1em;
+    cursor: pointer;
+    border-radius: 3px;
+    font-weight: bold;
+  }
+  #logoutBtn:hover {
+    background: #c0392b;
+  }
+  main {
+    max-width: 1200px;
+    margin: 2em auto;
+    padding: 0 1em;
+  }
+  #loginPage {
+    max-width: 400px;
+    margin: 5em auto;
+    background: white;
+    padding: 2em;
+    border-radius: 6px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.1);
+  }
+  #loginPage h2 {
+    margin-bottom: 1em;
+    text-align: center;
+  }
+  #loginPage input {
+    width: 100%;
+    padding: 0.6em;
+    margin-bottom: 1em;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+  }
+  #loginPage button {
+    width: 100%;
+    background: #273c75;
+    color: white;
+    border: none;
+    padding: 0.7em;
+    cursor: pointer;
+    font-size: 1em;
+    border-radius: 3px;
+  }
+  #loginPage button:hover {
+    background: #40739e;
+  }
+  #switchForm {
+    margin-top: 1em;
+    text-align: center;
+  }
+  #switchForm a {
+    color: #2980b9;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  #switchForm a:hover {
+    text-decoration: underline;
+  }
+  #dashboard {
+    display: none;
+  }
+  nav {
+    margin-bottom: 1em;
+    display: flex;
+    gap: 1em;
+    flex-wrap: wrap;
+  }
+  nav button {
+    background: #718093;
+    border: none;
+    padding: 0.5em 1em;
+    color: white;
+    cursor: pointer;
+    border-radius: 3px;
+    font-weight: bold;
+    flex: 1;
+    min-width: 120px;
+  }
+  nav button.active {
+    background: #44bd32;
+  }
+  section {
+    background: white;
+    padding: 1.5em;
+    border-radius: 6px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1em;
+  }
+  th, td {
+    border: 1px solid #dcdde1;
+    padding: 0.7em 1em;
+    text-align: left;
+  }
+  th {
+    background: #f1f2f6;
+  }
+  tr:nth-child(even) {
+    background: #f5f6fa;
+  }
+  form label {
+    display: block;
+    margin-top: 1em;
+    font-weight: bold;
+  }
+  form input, form select {
+    width: 100%;
+    padding: 0.5em;
+    margin-top: 0.3em;
+    border-radius: 3px;
+    border: 1px solid #ccc;
+  }
+  form button {
+    margin-top: 1.2em;
+    background: #44bd32;
+    color: white;
+    border: none;
+    padding: 0.7em 1.2em;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+  form button:hover {
+    background: #2ecc71;
+  }
+  @media (max-width: 700px) {
+    nav {
+      flex-direction: column;
+    }
+  }
+  #reportChartContainer {
+    margin-top: 1em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Gestion Financière Commerciale</h1>
+  <button id="logoutBtn" style="display:none;">Déconnexion</button>
+</header>
+
+<main>
+
+  <!-- Page de connexion / inscription -->
+  <div id="loginPage">
+    <h2 id="formTitle">Connexion</h2>
+    <form id="loginForm">
+      <input type="text" id="username" placeholder="Nom d'utilisateur" required autocomplete="username" />
+      <input type="password" id="password" placeholder="Mot de passe" required autocomplete="current-password" />
+      <button type="submit">Se connecter</button>
+    </form>
+    <div id="switchForm">
+      Pas de compte ? <a id="showRegister" href="#">Créer un compte</a>
+    </div>
+  </div>
+
+  <!-- Tableau de bord -->
+  <div id="dashboard" style="display:none;">
+    <nav>
+      <button class="active" data-section="summary">Résumé</button>
+      <button data-section="expenses">Dépenses</button>
+      <button data-section="invoices">Factures</button>
+      <button data-section="clients">Clients</button>
+      <button data-section="suppliers">Fournisseurs</button>
+      <button data-section="reports">Rapports</button>
+    </nav>
+
+    <section id="summary" class="sectionActive">
+      <h2>Résumé financier</h2>
+      <p><strong>Total recettes :</strong> <span id="totalIncome">0</span> €</p>
+      <p><strong>Total dépenses :</strong> <span id="totalExpenses">0</span> €</p>
+      <p><strong>Solde net :</strong> <span id="netBalance">0</span> €</p>
+    </section>
+
+    <section id="expenses" style="display:none;">
+      <h2>Gestion des Dépenses</h2>
+      <form id="expenseForm">
+        <label for="expenseDesc">Description</label>
+        <input type="text" id="expenseDesc" required />
+        <label for="expenseAmount">Montant (€)</label>
+        <input type="number" id="expenseAmount" required min="0.01" step="0.01" />
+        <label for="expenseDate">Date</label>
+        <input type="date" id="expenseDate" required />
+        <button type="submit">Ajouter dépense</button>
+      </form>
+      <table id="expensesTable">
+        <thead>
+          <tr><th>Description</th><th>Montant (€)</th><th>Date</th><th>Actions</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="invoices" style="display:none;">
+      <h2>Gestion des Factures</h2>
+      <form id="invoiceForm">
+        <label for="invoiceClient">Client</label>
+        <select id="invoiceClient" required>
+          <option value="">-- Choisir client --</option>
+        </select>
+        <label for="invoiceDesc">Description</label>
+        <input type="text" id="invoiceDesc" required />
+        <label for="invoiceAmount">Montant (€)</label>
+        <input type="number" id="invoiceAmount" required min="0.01" step="0.01" />
+        <label for="invoiceDate">Date</label>
+        <input type="date" id="invoiceDate" required />
+        <button type="submit">Ajouter facture</button>
+      </form>
+      <table id="invoicesTable">
+        <thead>
+          <tr><th>Client</th><th>Description</th><th>Montant (€)</th><th>Date</th><th>Actions</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="clients" style="display:none;">
+      <h2>Gestion des Clients</h2>
+      <form id="clientForm">
+        <label for="clientName">Nom du client</label>
+        <input type="text" id="clientName" required />
+        <label for="clientEmail">Email</label>
+        <input type="email" id="clientEmail" required />
+        <button type="submit">Ajouter client</button>
+      </form>
+      <table id="clientsTable">
+        <thead>
+          <tr><th>Nom</th><th>Email</th><th>Actions</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="suppliers" style="display:none;">
+      <h2>Gestion des Fournisseurs</h2>
+      <form id="supplierForm">
+        <label for="supplierName">Nom du fournisseur</label>
+        <input type="text" id="supplierName" required />
+        <label for="supplierEmail">Email</label>
+        <input type="email" id="supplierEmail" required />
+        <label for="supplierPhone">Téléphone</label>
+        <input type="tel" id="supplierPhone" />
+        <button type="submit">Ajouter fournisseur</button>
+      </form>
+      <table id="suppliersTable">
+        <thead>
+          <tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Actions</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="reports" style="display:none;">
+      <h2>Rapports financiers</h2>
+      <canvas id="reportChart" width="400" height="200"></canvas>
+    </section>
+  </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  let currentUser = null;
+  const usersKey = 'gfc_users';
+  const sessionKey = 'gfc_session';
+  const expensesKeyPrefix = 'gfc_expenses_';
+  const invoicesKeyPrefix = 'gfc_invoices_';
+  const clientsKeyPrefix = 'gfc_clients_';
+  const suppliersKeyPrefix = 'gfc_suppliers_';
+
+  const loginPage = document.getElementById('loginPage');
+  const dashboard = document.getElementById('dashboard');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  const loginForm = document.getElementById('loginForm');
+  const usernameInput = document.getElementById('username');
+  const passwordInput = document.getElementById('password');
+
+  const switchFormDiv = document.getElementById('switchForm');
+  const formTitle = document.getElementById('formTitle');
+
+  let isLoginMode = true;
+
+  const navButtons = dashboard.querySelectorAll('nav button');
+  const sections = dashboard.querySelectorAll('section');
+
+  const totalIncomeEl = document.getElementById('totalIncome');
+  const totalExpensesEl = document.getElementById('totalExpenses');
+  const netBalanceEl = document.getElementById('netBalance');
+
+  const expenseForm = document.getElementById('expenseForm');
+  const expensesTableBody = document.querySelector('#expensesTable tbody');
+
+  const invoiceForm = document.getElementById('invoiceForm');
+  const invoicesTableBody = document.querySelector('#invoicesTable tbody');
+  const invoiceClientSelect = document.getElementById('invoiceClient');
+
+  const clientForm = document.getElementById('clientForm');
+  const clientsTableBody = document.querySelector('#clientsTable tbody');
+
+  const supplierForm = document.getElementById('supplierForm');
+  const suppliersTableBody = document.querySelector('#suppliersTable tbody');
+
+  let chart = null;
+  const reportChartCtx = document.getElementById('reportChart').getContext('2d');
+
+  function getUsers() {
+    return JSON.parse(localStorage.getItem(usersKey) || '{}');
+  }
+  function saveUsers(users) {
+    localStorage.setItem(usersKey, JSON.stringify(users));
+  }
+  function saveSession(username) {
+    localStorage.setItem(sessionKey, username);
+  }
+  function getSession() {
+    return localStorage.getItem(sessionKey);
+  }
+  function clearSession() {
+    localStorage.removeItem(sessionKey);
+  }
+  function getExpenses() {
+    return JSON.parse(localStorage.getItem(expensesKeyPrefix + currentUser) || '[]');
+  }
+  function saveExpenses(data) {
+    localStorage.setItem(expensesKeyPrefix + currentUser, JSON.stringify(data));
+  }
+  function getInvoices() {
+    return JSON.parse(localStorage.getItem(invoicesKeyPrefix + currentUser) || '[]');
+  }
+  function saveInvoices(data) {
+    localStorage.setItem(invoicesKeyPrefix + currentUser, JSON.stringify(data));
+  }
+  function getClients() {
+    return JSON.parse(localStorage.getItem(clientsKeyPrefix + currentUser) || '[]');
+  }
+  function saveClients(data) {
+    localStorage.setItem(clientsKeyPrefix + currentUser, JSON.stringify(data));
+  }
+  function getSuppliers() {
+    return JSON.parse(localStorage.getItem(suppliersKeyPrefix + currentUser) || '[]');
+  }
+  function saveSuppliers(data) {
+    localStorage.setItem(suppliersKeyPrefix + currentUser, JSON.stringify(data));
+  }
+  function showSection(sectionId) {
+    sections.forEach(s => {
+      s.style.display = s.id === sectionId ? 'block' : 'none';
+    });
+    navButtons.forEach(b => {
+      b.classList.toggle('active', b.dataset.section === sectionId);
+    });
+  }
+  navButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      showSection(btn.dataset.section);
+      if(btn.dataset.section === 'reports') {
+        updateReports();
+      }
+    });
+  });
+  function updateSummary() {
+    const expenses = getExpenses();
+    const invoices = getInvoices();
+    const totalExpenses = expenses.reduce((sum, e) => sum + parseFloat(e.amount), 0);
+    const totalIncome = invoices.reduce((sum, i) => sum + parseFloat(i.amount), 0);
+    const net = totalIncome - totalExpenses;
+    totalIncomeEl.textContent = totalIncome.toFixed(2);
+    totalExpensesEl.textContent = totalExpenses.toFixed(2);
+    netBalanceEl.textContent = net.toFixed(2);
+  }
+  function renderExpenses() {
+    const expenses = getExpenses();
+    expensesTableBody.innerHTML = '';
+    expenses.forEach((e, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${e.description}</td>
+        <td>${parseFloat(e.amount).toFixed(2)}</td>
+        <td>${e.date}</td>
+        <td><button data-idx="${idx}" class="deleteExpense">Supprimer</button></td>
+      `;
+      expensesTableBody.appendChild(tr);
+    });
+  }
+  function renderInvoices() {
+    const invoices = getInvoices();
+    invoicesTableBody.innerHTML = '';
+    invoices.forEach((inv, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${inv.client}</td>
+        <td>${inv.description}</td>
+        <td>${parseFloat(inv.amount).toFixed(2)}</td>
+        <td>${inv.date}</td>
+        <td><button data-idx="${idx}" class="deleteInvoice">Supprimer</button></td>
+      `;
+      invoicesTableBody.appendChild(tr);
+    });
+  }
+  function renderClients() {
+    const clients = getClients();
+    clientsTableBody.innerHTML = '';
+    invoiceClientSelect.innerHTML = '<option value="">-- Choisir client --</option>';
+    clients.forEach((client, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${client.name}</td>
+        <td>${client.email}</td>
+        <td><button data-idx="${idx}" class="deleteClient">Supprimer</button></td>
+      `;
+      clientsTableBody.appendChild(tr);
+      const option = document.createElement('option');
+      option.value = client.name;
+      option.textContent = client.name;
+      invoiceClientSelect.appendChild(option);
+    });
+  }
+  function renderSuppliers() {
+    const suppliers = getSuppliers();
+    suppliersTableBody.innerHTML = '';
+    suppliers.forEach((s, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${s.name}</td>
+        <td>${s.email}</td>
+        <td>${s.phone || ''}</td>
+        <td><button data-idx="${idx}" class="deleteSupplier">Supprimer</button></td>
+      `;
+      suppliersTableBody.appendChild(tr);
+    });
+  }
+  function updateReports() {
+    const expenses = getExpenses();
+    const invoices = getInvoices();
+    function getMonthKey(dateStr) {
+      const d = new Date(dateStr);
+      return `${d.getFullYear()}-${('0'+(d.getMonth()+1)).slice(-2)}`;
+    }
+    const now = new Date();
+    const months = [];
+    for(let i=5; i>=0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+      months.push(`${d.getFullYear()}-${('0'+(d.getMonth()+1)).slice(-2)}`);
+    }
+    const expensesByMonth = months.map(m => 0);
+    const incomeByMonth = months.map(m => 0);
+    expenses.forEach(e => {
+      const mk = getMonthKey(e.date);
+      const idx = months.indexOf(mk);
+      if(idx >= 0) expensesByMonth[idx] += parseFloat(e.amount);
+    });
+    invoices.forEach(i => {
+      const mk = getMonthKey(i.date);
+      const idx = months.indexOf(mk);
+      if(idx >= 0) incomeByMonth
